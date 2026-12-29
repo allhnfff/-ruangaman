@@ -75,6 +75,28 @@
     if (enterBtn) enterBtn.hidden = !state.me;
     if (signinLink) signinLink.hidden = !!state.me;
   }
+  function paintTalkChrome() {
+    var pill = document.querySelector('#page-talk .preview-pill');
+    if (pill && state.setup) {
+      if (state.setup.demo) pill.textContent = 'Demo lokal';
+      else if (state.me && state.stream) pill.textContent = 'Live';
+      else pill.textContent = 'Uji terbatas';
+    }
+    var form = $('#chat-form');
+    var input = $('#chat-input');
+    if (!form || !input) return;
+    var dmLocked = state.dmTab && state.me && state.me.cohort === 'teen';
+    var needLogin = !state.me || state.me.cohort === 'owner';
+    var needPick = state.dmTab && state.me && state.me.cohort === 'adult' && !String(state.room || '').startsWith('dm/');
+    input.disabled = needLogin || dmLocked || needPick;
+    form.querySelector('.send').disabled = input.disabled;
+    if (needLogin) input.placeholder = 'Masuk untuk mengirim pesan…';
+    else if (dmLocked) input.placeholder = 'Pesan pribadi tidak tersedia untuk remaja.';
+    else if (needPick) input.placeholder = 'Pilih percakapan pribadi di sisi kiri…';
+    else input.placeholder = 'Tulis pesan yang baik…';
+  }
+
+
 
   function enter() {
     if (state.me) { if (window.enterSite) window.enterSite(); return; }
@@ -90,7 +112,7 @@
     if (state.stream) { try { state.stream.close(); } catch (_) {} state.stream = null; }
     if (!state.me || state.me.cohort === 'owner') return;
     state.stream = new EventSource('/api/events');
-    state.stream.addEventListener('update', function () { if (state.me) refreshMe().catch(function () {}); });
+    state.stream.addEventListener('update', function () { if (state.me) refreshMe().then(paintTalkChrome).catch(function () {}); });
     state.stream.addEventListener('expired', function () { state.me = null; state.data = null; paintIdentity(); paintRooms(); });
   }
 
@@ -246,6 +268,44 @@
   }
 
   /* ---------- Safe Talk ---------- */
+  function roomIsDm() { return String(state.room || '').startsWith('dm/'); }
+
+  function openRules() {
+    $('#modal-content').innerHTML = '<h2>Aturan dan privasi</h2><p>Gunakan nama samaran. Remaja hanya grup; dewasa bisa obrolan pribadi setelah saling setuju.</p><ul><li>Jangan bagikan identitas, kontak, atau media sosial.</li><li>Filter otomatis bisa keliru — laporkan pesan yang mengganggu.</li><li>Tiga pelanggaran beruntun memicu jeda singkat.</li></ul><p>Pesan grup terlihat anggota grup. Pesan pribadi hanya untuk dua peserta dewasa yang setuju. Bukan enkripsi ujung ke ujung.</p><button type="button" class="primary" data-act="close-modal">Mengerti</button>';
+    if (!$('#modal').open) $('#modal').showModal();
+  }
+
+  function openMsgMenu(peer, num, alias, body) {
+    if (!state.me || state.me.cohort !== 'adult') return;
+    var links = (state.data && state.data.links) || [];
+    var canRequest = !roomIsDm() && !links.some(function (l) { return l.id === peer; });
+    var html = '<h2>Pilihan pesan</h2><p class="small muted">' + esc(alias) + '</p><p>' + esc(body) + '</p>';
+    if (canRequest) html += '<button type="button" class="primary" data-dm-act="request" data-peer="' + esc(peer) + '">Ajukan obrolan pribadi</button>';
+    html += '<button type="button" class="outline-btn" data-dm-act="report" data-num="' + num + '">Laporkan pesan</button>';
+    html += '<button type="button" class="outline-btn" data-dm-act="block" data-peer="' + esc(peer) + '">Blokir pengguna</button>';
+  if (roomIsDm()) html += '<button type="button" class="outline-btn" data-dm-act="end" data-peer="' + esc(peer) + '">Akhiri percakapan</button>';
+    html += '<button type="button" class="link-button" data-act="close-modal">Tutup</button>';
+    $('#modal-content').innerHTML = html;
+    if (!$('#modal').open) $('#modal').showModal();
+  }
+
+  function handleDmAction(action, peer, num) {
+    var payload = { action: action };
+    if (peer) payload.peer = peer;
+    if (num) payload.num = Number(num);
+    if (action === 'report') payload.reason = 'Lainnya';
+    return request('action', payload).then(function () {
+      if (action === 'accept') { state.dmTab = true; state.room = 'dm/' + peer; }
+      if ((action === 'end' || action === 'block') && state.room === 'dm/' + peer) { state.room = 'education'; state.dmTab = false; }
+      if (action === 'request') state.dmTab = true;
+      $('#modal').close();
+      return refreshMe();
+    }).then(function () {
+      var msg = { request: 'Permintaan obrolan dikirim.', accept: 'Permintaan diterima.', end: 'Percakapan diakhiri.', block: 'Pengguna diblokir.', report: 'Laporan diterima pengelola.' }[action];
+      if (msg) toast(msg);
+    });
+  }
+
   function paintRooms() {
     var list = $('#room-list'); if (!list) return;
     var isDm = state.dmTab;
@@ -254,15 +314,77 @@
     list.innerHTML = '';
     var tabs = $$('[data-chattab]');
     tabs.forEach(function (b) { b.classList.toggle('active', (b.dataset.chattab === 'dm') === isDm); });
+
     if (isDm) {
-      var note = document.createElement('p'); note.className = 'dm-lock';
-      note.textContent = 'Pesan pribadi ditutup untuk peserta remaja.' ;
-      if (!state.me) note.textContent = 'Masuk untuk melihat pesan pribadi.';
-      list.appendChild(note);
-      paintHeader('Pesan pribadi', 'Akses terverifikasi diperlukan');
+      if (!state.me || state.me.cohort === 'owner') {
+        var note0 = document.createElement('p'); note0.className = 'dm-lock';
+        note0.textContent = 'Masuk dengan akun peserta untuk melihat pesan pribadi.';
+        list.appendChild(note0);
+        paintHeader('Pesan pribadi', 'Butuh akun peserta');
+        paintMessages('');
+        paintTalkChrome();
+        return;
+      }
+      if (state.me.cohort === 'teen') {
+        var noteT = document.createElement('p'); noteT.className = 'dm-lock';
+        noteT.textContent = 'Pesan pribadi ditutup untuk peserta remaja. Kamu tetap bisa berdiskusi di grup.';
+        list.appendChild(noteT);
+        paintHeader('Pesan pribadi', 'Hanya grup untuk remaja');
+        paintMessages('');
+        paintTalkChrome();
+        return;
+      }
+      var links = data.links || [];
+      links.forEach(function (p) {
+        if (p.accepted) {
+          var rid = 'dm/' + p.id;
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'room-row' + (state.room === rid ? ' active' : '');
+          b.innerHTML = '<span class="room-icon">♡</span><span><strong>' + esc(p.alias) + '</strong><small>Percakapan pribadi</small></span>';
+          b.addEventListener('click', function () {
+            if (state.room === rid) return;
+            state.room = rid;
+            refreshMe().catch(function (e) { toast(e.message); });
+          });
+          list.appendChild(b);
+        } else {
+          var box = document.createElement('div'); box.className = 'dm-pending';
+          var mine = p.sender === state.me.id;
+          box.innerHTML = '<strong>' + esc(p.alias) + '</strong><small>' + (mine ? 'Menunggu jawaban' : 'Ingin mengobrol') + '</small>';
+          var actions = document.createElement('div'); actions.className = 'dm-pending-actions';
+          if (mine) {
+            actions.innerHTML = '<button type="button" class="outline-btn" data-dm-act="end" data-peer="' + esc(p.id) + '">Batalkan</button>';
+          } else {
+            actions.innerHTML = '<button type="button" class="primary" data-dm-act="accept" data-peer="' + esc(p.id) + '">Terima</button>' +
+              '<button type="button" class="outline-btn" data-dm-act="end" data-peer="' + esc(p.id) + '">Tolak</button>' +
+              '<button type="button" class="outline-btn" data-dm-act="block" data-peer="' + esc(p.id) + '">Blokir</button>';
+          }
+          box.appendChild(actions);
+          list.appendChild(box);
+        }
+      });
+      if (!links.length) {
+        var empty = document.createElement('p'); empty.className = 'dm-lock';
+        empty.textContent = 'Belum ada obrolan pribadi. Ajukan dari menu pada pesan di ruang grup (hanya dewasa).';
+        list.appendChild(empty);
+      } else {
+        var hint = document.createElement('p'); hint.className = 'dm-lock';
+        hint.textContent = 'Obrolan dimulai setelah kalian berdua setuju. Jangan bertukar kontak di luar ruang.';
+        list.appendChild(hint);
+      }
+      if (roomIsDm()) {
+        var peer = links.filter(function (l) { return l.accepted && ('dm/' + l.id) === state.room; })[0];
+        if (peer) { paintHeader(peer.alias, 'Percakapan pribadi'); var icon = $('#room-icon'); if (icon) icon.textContent = '♡'; }
+        else { state.room = 'education'; paintHeader('Pesan pribadi', 'Pilih percakapan'); }
+      } else {
+        paintHeader('Pesan pribadi', 'Pilih percakapan atau terima permintaan');
+        var icon2 = $('#room-icon'); if (icon2) icon2.textContent = '♡';
+      }
       paintMessages('');
+      paintTalkChrome();
       return;
     }
+
+    if (roomIsDm()) state.room = 'education';
     var rooms = [
       ['education', '📚', 'Education', 'Belajar & diskusi'],
       ['motivation', '✦', 'Motivation', 'Semangat & harapan'],
@@ -284,7 +406,9 @@
     });
     var cur = rooms.filter(function (r) { return r[0] === state.room; })[0] || rooms[0];
     paintHeader(cur[2], cur[3]);
+    var ric = $('#room-icon'); if (ric) ric.textContent = cur[1];
     paintMessages('');
+    paintTalkChrome();
   }
 
   function paintHeader(title, desc) {
@@ -306,7 +430,12 @@
       var mine = m.author === me.id;
       var row = document.createElement('div'); row.className = 'msg' + (mine ? ' mine' : '');
       var who = mine ? 'Kamu' : m.alias;
-      row.innerHTML = '<span class="msg-avatar">' + (mine ? '✿' : '♡') + '</span><div><div class="msg-author">' + esc(who) + '</div><div class="msg-bubble">' + esc(m.body) + '</div></div>';
+      row.innerHTML = '<span class="msg-avatar">' + (mine ? '✿' : '♡') + '</span><div class="msg-main"><div class="msg-author">' + esc(who) + '</div><div class="msg-bubble">' + esc(m.body) + '</div></div>';
+      if (!mine && me.cohort === 'adult' && me.id) {
+        var menu = document.createElement('button'); menu.type = 'button'; menu.className = 'msg-menu'; menu.setAttribute('aria-label', 'Pilihan pesan'); menu.textContent = '⋯';
+        menu.dataset.msgPeer = m.author; menu.dataset.msgNum = String(m.num); menu.dataset.msgAlias = m.alias; menu.dataset.msgBody = m.body;
+        row.appendChild(menu);
+      }
       box.appendChild(row);
     });
     if (!(data.messages || []).length) {
@@ -319,7 +448,9 @@
   function sendMessage(ev) {
     ev.preventDefault();
     if (!state.me) { openAccount(); return; }
-    if (state.dmTab) { toast('Pesan pribadi belum dibuka pada versi ini.'); return; }
+    if (state.me.cohort === 'owner') { toast('Owner tidak mengirim pesan di ruang publik.'); return; }
+    if (state.dmTab && state.me.cohort === 'teen') { toast('Pesan pribadi tidak tersedia untuk remaja.'); return; }
+    if (state.dmTab && state.me.cohort === 'adult' && !roomIsDm()) { toast('Pilih percakapan pribadi di daftar kiri.'); return; }
     var input = $('#chat-input'), text = input.value.trim();
     if (!text) return;
     var scan = scanMessage(text);
@@ -556,9 +687,18 @@
     $$('[data-chattab]').forEach(function (b) {
       b.addEventListener('click', function () {
         state.dmTab = b.dataset.chattab === 'dm';
-        paintRooms();
+        if (!state.dmTab && roomIsDm()) state.room = 'education';
+        if (state.dmTab && state.me && state.me.cohort === 'adult') {
+          var links = (state.data && state.data.links) || [];
+          var acc = links.filter(function (l) { return l.accepted; })[0];
+          if (acc && !roomIsDm()) state.room = 'dm/' + acc.id;
+        }
+        refreshMe().catch(function () { paintRooms(); });
       });
     });
+
+    var rulesBtn = $('#rules-btn');
+    if (rulesBtn) rulesBtn.addEventListener('click', function (e) { e.preventDefault(); openRules(); });
 
     $$('[data-world]').forEach(function (b) {
       b.addEventListener('click', function (e) { e.preventDefault(); openWorld(b.dataset.world); });
@@ -574,9 +714,21 @@
     if (invite) invite.addEventListener('click', openInvite);
 
     document.addEventListener('click', function (e) {
-      var t = e.target.closest ? e.target.closest('[data-act],[data-go],[data-owner],[data-world-do]') : null;
+      var t = e.target.closest ? e.target.closest('[data-act],[data-go],[data-owner],[data-world-do],[data-dm-act],[data-msg-peer]') : null;
       if (!t) return;
-      var act = t.dataset.act;
+      if (t.dataset.msgPeer) {
+        openMsgMenu(t.dataset.msgPeer, t.dataset.msgNum, t.dataset.msgAlias, t.dataset.msgBody);
+        return;
+      }
+      if (t.classList && t.classList.contains('msg-menu')) {
+        openMsgMenu(t.dataset.msgPeer, t.dataset.msgNum, t.dataset.msgAlias, t.dataset.msgBody);
+        return;
+      }
+      if (t.dataset.dmAct) {
+        handleDmAction(t.dataset.dmAct, t.dataset.peer, t.dataset.num).catch(function (err) { toast(err.message); });
+        return;
+      }
+            var act = t.dataset.act;
       if (act === 'login') { doLogin(); }
       else if (act === 'logout') { doLogout(); }
       else if (act === 'google') {

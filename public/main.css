@@ -28,3 +28,14 @@
   .world-play #world{height:clamp(300px,90vw,430px)}
   .world-play .rooms-mini button{padding:7px 11px;font-size:12px}
 }
+
+.dm-lock{font-size:13px;line-height:1.5;color:#6b5a7c;margin:10px 4px 6px}
+.dm-pending{padding:12px 14px;margin:8px 4px;border-radius:16px;background:#faf4ff;border:1px solid #eadcf5}
+.dm-pending strong{display:block;font-size:14px;color:#4a355e}
+.dm-pending small{display:block;margin-top:4px;color:#7a688c;font-size:12px}
+.dm-pending-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.msg{display:flex;align-items:flex-start;gap:10px;position:relative}
+.msg .msg-main{flex:1;min-width:0}
+.msg-menu{align-self:center;flex-shrink:0;border:none;background:#f3e8fb;color:#5e4578;border-radius:999px;width:32px;height:32px;cursor:pointer;font-size:18px;line-height:1}
+.msg-menu:hover{background:#e8d4f8}
+.msg.mine .msg-menu{display:none}
