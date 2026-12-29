@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#d7b2fa">
 <meta name="description" content="RuangAman — ruang untuk belajar, berkreasi dan bertumbuh bersama Moona.">
 <title>RuangAman • Ruang untuk bertumbuh</title>
-<link rel="stylesheet" href="/proto/style.css">
-<link rel="stylesheet" href="/proto/main.css">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/main.css">
 </head>
 <body data-auth="signed-out">
 <div class="opening" id="opening" role="dialog" aria-modal="true" aria-labelledby="opening-title">
@@ -285,7 +285,7 @@
       <article><span>Ruang mabar aktif</span><strong id="owner-rooms">—</strong></article>
     </div>
     <div class="owner-section">
-      <div class="section-line"><div><h2>Akses pemain</h2><p class="muted">Setujui hanya peserta uji yang dikenal dan memenuhi aturan usia. Ini bukan verifikasi identitas atau usia.</p></div><button class="outline-btn" id="refresh-owner">Muat ulang</button></div>
+      <div class="section-line"><div><h2>Akses pemain</h2><p class="muted">Setujui hanya peserta uji yang dikenal dan memenuhi aturan usia. Ini bukan verifikasi identitas atau usia.</p></div><div><button class="primary" id="invite-player">Undang peserta</button> <button class="outline-btn" id="refresh-owner">Muat ulang</button></div></div>
       <div id="owner-msg" role="status" class="muted">Memuat data akun…</div>
       <div class="owner-table-scroll">
         <table class="owner-table"><thead><tr><th>Nama samaran</th><th>Status mabar</th><th>Bergabung</th><th>Tindakan</th></tr></thead><tbody id="owner-rows"></tbody></table>
@@ -335,7 +335,7 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <dialog id="modal"><form method="dialog" class="modal-inner"><button class="modal-close" value="close" aria-label="Tutup">×</button><div id="modal-content"></div></form></dialog>
 
-<script src="/proto/app.js"></script>
-<script src="/proto/live.js"></script>
+<script src="/app-proto.js"></script>
+<script src="/live.js"></script>
 </body>
 </html>

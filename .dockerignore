@@ -1,0 +1,11 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+data
+artifacts
+node_modules
+*.log
+*.sqlite*
+ruangaman-v1-backup*

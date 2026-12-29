@@ -42,9 +42,29 @@ Beranda menyediakan ruang gambar dan tulisan dengan ekspor PNG, enam surat conto
 
 - `server.mjs` melayani berkas publik, autentikasi, sesi cookie dan API pada origin yang sama. Server-Sent Events memberi tahu browser saat percakapan berubah.
 - `store.mjs` dan `care.mjs` mengatur izin dan penyimpanan SQLite. `moderation.mjs` memeriksa teks sebelum pesan disimpan.
-- `public/app.js` menangani akun dan Safe Talk. `public/portal.js` mengelola navigasi, konten dan formulir tanpa kerangka kerja frontend.
+- `public/app-proto.js` adalah skrip prototipe asli yang menjalankan tampilan 1:1. `public/live.js` menyambungkannya ke backend (akun, Safe Talk, game 3D, surat tim, owner). `public/app.js` + `public/portal.js` adalah portal v0.2.0 yang diarsipkan di `/v2/`.
 - `games.mjs` memeriksa keanggotaan, posisi dan interaksi. Klien bertukar status dengan server sekitar setiap 220 milidetik saat bermain bersama. Ruang permainan disimpan di memori satu proses.
 - `public/scene.js` merender geometri orisinal dengan Three.js dan WebGL. Gunakan ketuk, WASD, tombol panah, atau daftar objek yang juga tersedia tanpa WebGL.
+
+## Hosting HTTPS dan login Google
+
+Aplikasi ini butuh hosting yang menjalankan Node.js dan penyimpanan persisten (SQLite). GitHub Pages tidak cukup. Opsi termudah: VPS kecil dengan Docker + Caddy.
+
+1. Salin `.env.example` menjadi `.env` lalu isi:
+   - `APP_ORIGIN=https://domain-anda.example` (tanpa garis miring di akhir)
+   - `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` dari Google Cloud Console
+   - `DATA_DIR=/app/data` (volume persisten)
+2. Ganti domain contoh di `Caddyfile` dengan domain Anda (Caddy mengurus sertifikat HTTPS otomatis).
+3. Jalankan `docker compose up -d --build`.
+4. Di Google Cloud Console, buat OAuth Client ID tipe **Web application**, lalu tambahkan **Authorized redirect URI** persis sama dengan `https://domain-anda.example/auth/google/callback`.
+5. Buka domain tersebut, masuk sebagai Owner memakai kode undangan yang tercetak di log container:
+   `docker compose logs app | grep "Undangan pengelola"`
+6. Di halaman Owner, klik **Undang peserta** untuk membuat kode bagi peserta baru. Kode peserta berlaku 24 jam, sekali pakai. Pada login Google pertama, peserta memasukkan kode undangan; login berikutnya cukup memilih akun Google tanpa kode.
+
+Catatan keamanan:
+- Jangan pernah commit `.env`, kode undangan, database `data/`, atau tangkapan layar peserta nyata.
+- Moderation otomatis tetap berbasis pola teks. Sediakan moderator manusia sebelum peserta nyata memakai fitur chat.
+- Ruang game dan notifikasi real-time disimpan di memori satu proses; jalankan satu instance aplikasi.
 
 ## Menyiapkan uji undangan
 

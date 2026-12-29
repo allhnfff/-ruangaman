@@ -1,0 +1,36 @@
+# RuangAman pada VPS dengan reverse proxy HTTPS (Caddy).
+# 1. Salin .env.example menjadi .env, isi APP_ORIGIN, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET.
+# 2. Ganti domain pada Caddyfile dan APP_ORIGIN dengan domain yang dipakai.
+# 3. Jalankan: docker compose up -d --build
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      APP_ORIGIN: ${APP_ORIGIN}
+      PORT: 4318
+      DATA_DIR: /app/data
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+    volumes:
+      - ruangaman-data:/app/data
+    expose:
+      - "4318"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  ruangaman-data:
+  caddy-data:
+  caddy-config:

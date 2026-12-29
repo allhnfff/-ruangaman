@@ -1,0 +1,7 @@
+# Domain di bawah adalah contoh. Ganti dengan domain yang dipakai, sama seperti APP_ORIGIN di .env.
+ruangaman.example.org {
+    reverse_proxy app:4318 {
+        header_up X-Real-IP {remote_host}
+        flush_interval -1
+    }
+}

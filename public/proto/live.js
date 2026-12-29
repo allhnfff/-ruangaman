@@ -6,6 +6,15 @@
   if (window.__raLive) return;
   window.__raLive = true;
 
+  function scanMessage(text) {
+    const blocked = /(https?:\/\/|www\.|\b(?:wa\.me|t\.me|instagram\.com|tiktok\.com|discord\.gg)\b|@[\w._-]+|\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|(?:\+?\d[\d\s().-]{6,}\d)|\b(?:nama (?:asli|lengkap)(?:ku| saya)?|namaku|nama saya|aku bernama|alamat(?:ku| saya)?|sekolahku|nomor (?:hp|telepon|wa)|akun (?:ig|instagram|tiktok)|kontakku|nim|nik)\b|\b(?:instagram|tiktok|whatsapp|telegram|snapchat|discord|media sosial)\b)/i;
+    if (blocked.test(text)) {
+      return { blocked: true, warning: 'Pesan ini mungkin berisi data pribadi, kontak, atau media sosial. Jangan membagikan identitas atau kontak. Ubah pesan sebelum mengirim.' };
+    }
+    const profanity = /\b(?:anjing|anjir|bangsat|bajingan|bodoh|goblok|tolol|kampret|brengsek|sialan|bego|kontol|memek|fuck|shit|bitch|asshole)\b/gi;
+    const clean = text.replace(profanity, m => '*'.repeat(m.length));
+    return { blocked: false, clean, warning: clean !== text ? 'Kata kasar disensor. Mari gunakan kata yang lebih menghargai teman.' : '' };
+  }
   var $ = function (q) { return document.querySelector(q); };
   var $$ = function (q) { return Array.prototype.slice.call(document.querySelectorAll(q)); };
   var apiBase = '/api/';
@@ -58,12 +67,18 @@
     btn.textContent = signed ? '♡' : '♡';
     btn.setAttribute('aria-label', state.me ? 'Akun ' + state.me.alias : 'Masuk');
     btn.title = state.me ? state.me.alias : 'Akun RuangAman';
+    window.__raOwner = state.me?.cohort === 'owner';
     var ownerNav = $('#owner-nav');
     if (ownerNav) ownerNav.hidden = state.me?.cohort !== 'owner';
+    var editLetters = $('#edit-letters'); if (editLetters) editLetters.hidden = state.me?.cohort !== 'owner';
+    var enterBtn = $('#enter'), signinLink = $('#signin-link');
+    if (enterBtn) enterBtn.hidden = !state.me;
+    if (signinLink) signinLink.hidden = !!state.me;
   }
 
   function enter() {
-    if (state.me || !state.setup) return;
+    if (state.me) { if (window.enterSite) window.enterSite(); return; }
+    if (!state.setup) return;
     if (!state.setup.authenticated) { openAccount(); return; }
     request('login', { agree: true, index: Number(localStorage.getItem(KEY) || 0) }).then(refreshMe).then(connectStream).catch(function (e) {
       toast(e.message);
@@ -97,7 +112,9 @@
       html += '</select></label><label class="agree"><input type="checkbox" id="pick-consent" checked> Saya menyetujui aturan ruang dan penggunaan data demo.</label>';
       html += '<button type="button" class="primary" data-act="login">Masuk</button>';
     } else if (state.setup && state.setup.google) {
-      html += '<p>Gunakan tombol di bawah untuk masuk dengan akun Google yang sudah terdaftar.</p>';
+      html += '<p>Masuk dengan akun Google. Jika ini login pertama, masukkan kode undangan dari pengelola.</p>';
+      html += '<label>Kode undangan (opsional untuk login berikutnya)<input id="pick-code" autocomplete="off" maxlength="80" placeholder="Kosongkan jika sudah pernah masuk"></label>';
+      html += '<label class="agree"><input type="checkbox" id="pick-consent" checked> Saya menyetujui aturan ruang dan penggunaan data.</label>';
       html += '<button type="button" class="primary" data-act="google">Masuk dengan Google</button>';
     } else {
       html += '<p>Kode undangan diperlukan untuk masuk.</p><label>Kode undangan<input id="pick-code" autocomplete="off" maxlength="80" placeholder="Kode dari pengelola"></label><label class="agree"><input type="checkbox" id="pick-consent"> Saya menyetujui aturan ruang dan penggunaan data.</label><button type="button" class="primary" data-act="login">Masuk</button>';
@@ -183,6 +200,31 @@
   }
 
   /* ---------- owner page ---------- */
+  function openInvite() {
+    if (!state.me || state.me.cohort !== 'owner') { toast('Hanya owner yang dapat mengundang peserta.'); return; }
+    $('#modal-content').innerHTML = '<h2>Undang peserta</h2>' +
+      '<p class="small muted">Konfirmasikan keanggotaan, usia, dan persetujuan peserta di luar aplikasi. Kode berlaku 24 jam dan hanya untuk satu kali masuk.</p>' +
+      '<label>Kelompok peserta<select id="invite-cohort"><option value="adult">Dewasa 18+ · grup dan izin pribadi</option><option value="teen">Remaja · grup saja</option><option value="psychiatrist">Psikiater · perlu verifikasi</option></select></label>' +
+      '<label class="agree"><input type="checkbox" id="invite-checked"> Saya sudah memeriksa keanggotaan dan persetujuan peserta.</label>' +
+      (state.setup && state.setup.google ? '<p class="small muted">Peserta memasukkan kode ini pada login Google pertamanya.</p>' : '<p class="small muted">Peserta memasukkan kode ini di halaman masuk.</p>') +
+      '<button type="button" class="primary" data-act="create-invite">Buat kode undangan</button>';
+    if (!$('#modal').open) $('#modal').showModal();
+  }
+  function createInvite() {
+    var cohort = $('#invite-cohort').value;
+    var checked = $('#invite-checked').checked;
+    if (!checked) { toast('Centang konfirmasi verifikasi peserta terlebih dahulu.'); return; }
+    var body = { action: 'invite', cohort: cohort, checked: true };
+    if (cohort === 'psychiatrist') body.verified = true;
+    request('action', body).then(function (r) {
+      $('#modal-content').innerHTML = '<h2>Undang ' + esc(r.alias || 'peserta') + '</h2>' +
+        '<p>Bagikan kode ini secara pribadi. Kode hanya dapat digunakan sekali sebelum ' + new Date(r.until).toLocaleString('id-ID') + '.</p>' +
+        '<input id="issued-code" readonly value="' + esc(r.code) + '">' +
+        '<button type="button" class="primary" data-act="copy-code">Salin kode</button>';
+      if (!$('#modal').open) $('#modal').showModal();
+      loadOwner();
+    }).catch(function (e) { toast(e.message); });
+  }
   function loadOwner() {
     if (!state.me || state.me.cohort !== 'owner') return;
     request('state').then(function (d) {
@@ -208,6 +250,7 @@
     var list = $('#room-list'); if (!list) return;
     var isDm = state.dmTab;
     var data = state.data || { messages: [], links: [], me: state.me || {} };
+    if (state.me && state.me.cohort === 'owner') data = { messages: [], links: [], me: state.me };
     list.innerHTML = '';
     var tabs = $$('[data-chattab]');
     tabs.forEach(function (b) { b.classList.toggle('active', (b.dataset.chattab === 'dm') === isDm); });
@@ -259,14 +302,14 @@
       return;
     }
     var me = state.me || {};
-    data.messages.slice().forEach(function (m) {
+    (data.messages || []).slice().forEach(function (m) {
       var mine = m.author === me.id;
       var row = document.createElement('div'); row.className = 'msg' + (mine ? ' mine' : '');
       var who = mine ? 'Kamu' : m.alias;
       row.innerHTML = '<span class="msg-avatar">' + (mine ? '✿' : '♡') + '</span><div><div class="msg-author">' + esc(who) + '</div><div class="msg-bubble">' + esc(m.body) + '</div></div>';
       box.appendChild(row);
     });
-    if (!data.messages.length) {
+    if (!(data.messages || []).length) {
       var r = starter || '';
       box.innerHTML = '<div class="msg"><span class="msg-avatar">♡</span><div><div class="msg-author">Moona · pesan pembuka</div><div class="msg-bubble">' + esc(r || 'Ruang ini masih sepi. Mulai dengan kalimatmu sendiri.') + '</div></div></div>';
     }
@@ -279,7 +322,7 @@
     if (state.dmTab) { toast('Pesan pribadi belum dibuka pada versi ini.'); return; }
     var input = $('#chat-input'), text = input.value.trim();
     if (!text) return;
-    var scan = window.__raScan ? window.__raScan(text) : { blocked: false, clean: text, warning: '' };
+    var scan = scanMessage(text);
     var warn = $('#chat-warning');
     if (scan.warning) { warn.hidden = false; warn.textContent = scan.warning; } else { warn.hidden = true; }
     if (scan.blocked) { return; }
@@ -308,10 +351,18 @@
       '<div data-world-stage></div></section>';
     activeWorld.key = key;
     host.querySelector('[data-world-close]').addEventListener('click', stopWorld);
-    var mini = host.querySelectorAll('[data-world-mode]');
-    mini.forEach(function (b) { b.addEventListener('click', function () { mini.forEach(function (x) { x.classList.remove('active'); }); b.classList.add('active'); });
-    });
     var stage = host.querySelector('[data-world-stage]');
+    var mini = host.querySelectorAll('[data-world-mode]');
+    mini.forEach(function (b) {
+      b.addEventListener('click', function () {
+        mini.forEach(function (x) { x.classList.remove('active'); });
+        b.classList.add('active');
+        var m = b.dataset.worldMode;
+        if (m === 'solo') startWorld(key, 'solo', stage);
+        else if (m === 'multi') startWorld(key, 'multi', stage);
+        else startWorld(key, 'join', stage);
+      });
+    });
     startWorld(key, 'solo', stage);
     host.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -335,7 +386,7 @@
         '</div>' +
         '<div id="world"><div id="players"></div></div>' +
         '<div class="game-choices" id="worldChoices"></div>' +
-        '<div class="game-targets" id="worldTargets"></div>' +
+        '<div class="game-targets" id="worldTargets">' + w.points.map(function (_, i) { return '<button type="button">' + (i + 1) + '</button>'; }).join('') + '</div>' +
         '<div style="margin-top:12px"><button type="button" class="primary" id="worldDo" data-world-do>' + esc(w.verb) + '</button></div>';
       stage.innerHTML = html;
       if (mode === 'join') {
@@ -349,7 +400,6 @@
         return;
       }
       var multi = mode === 'multi';
-      var code = arguments[3];
       var data = null, stopped = false, finished = false, frameId = 0, posted = 0, inFlight = false, goal = null, action = null, ink = 0;
       var held = new Set();
       var pos = { x: 0, z: 5 };
@@ -374,7 +424,7 @@
         if (at === undefined) at = w.points.findIndex(function (p) { return dist(p) <= Math.min(1.5, Math.min.apply(null, w.points.map(dist))); });
         if (at < 0 || dist(w.points[at]) > 1.51) { hint('Dekati salah satu objek atau pilih nomornya.'); return; }
         if (key === 'friendship' && !data.cells[at]) {
-          var pair = (window.__raStories || [])[at];
+          var pair = (window.__raWorlds && window.__raWorlds.stories || [])[at];
           if (!pair) return;
           hint(pair[0]);
           var box = $id('worldChoices'); box.innerHTML = pair[1].map(function (c) { return '<button type="button">' + esc(c) + '</button>'; }).join('');
@@ -409,7 +459,7 @@
         pos.x /= scale; pos.z /= scale;
       }
       function drawState(prev) {
-        var prog = window.__raProgress ? window.__raProgress(key, data.cells) : 0;
+        var prog = (window.__raWorlds && window.__raWorlds.progress) ? window.__raWorlds.progress(key, data.cells) : 0;
         var members = (data.players || []).map(function (p) { return p.me ? 'Kamu' : p.alias; }).join(' · ');
         var st = $id('worldState'); if (st) st.textContent = members + ' · ' + prog + ' / ' + w.goal + (data.code ? ' · kode ' + data.code : '');
         if (data.hint) hint(data.hint);
@@ -520,6 +570,8 @@
     if (edit2) edit2.addEventListener('click', function (e) { e.stopImmediatePropagation(); editLetters(); });
     var refresh = $('#refresh-owner');
     if (refresh) refresh.addEventListener('click', loadOwner);
+    var invite = $('#invite-player');
+    if (invite) invite.addEventListener('click', openInvite);
 
     document.addEventListener('click', function (e) {
       var t = e.target.closest ? e.target.closest('[data-act],[data-go],[data-owner],[data-world-do]') : null;
@@ -527,8 +579,19 @@
       var act = t.dataset.act;
       if (act === 'login') { doLogin(); }
       else if (act === 'logout') { doLogout(); }
-      else if (act === 'google') { request('login', { agree: true, code: '' }).then(function (r) { if (r.redirect) location.assign(r.redirect); }); }
+      else if (act === 'google') {
+        var gcode = $('#pick-code') ? $('#pick-code').value.trim() : '';
+        var gagree = $('#pick-consent') ? $('#pick-consent').checked : true;
+        if (!gagree) { toast('Setujui aturan ruang terlebih dahulu.'); return; }
+        request('login', { agree: true, code: gcode }).then(function (r) { if (r.redirect) location.assign(r.redirect); else toast('Login belum berhasil. Coba lagi.'); }).catch(function (e) { toast(e.message); });
+      }
       else if (act === 'save-letters') { saveLetters(); }
+      else if (act === 'create-invite') { createInvite(); }
+      else if (act === 'copy-code') {
+        var field = $('#issued-code'); if (!field) return;
+        field.select();
+        try { navigator.clipboard.writeText(field.value); toast('Kode disalin.'); } catch (_) { toast('Salin kode yang dipilih secara manual.'); }
+      }
       else if (t.dataset.go === 'owner') { $('#modal').close(); if (window.showPage) window.showPage('owner'); loadOwner(); }
       else if (t.dataset.owner) {
         request('action', { action: t.dataset.owner, peer: t.dataset.id }).then(function () { toast('Akses diperbarui.'); loadOwner(); }).catch(function (e) { toast(e.message); });
@@ -537,15 +600,27 @@
   }
 
   /* ---------- boot ---------- */
+  function wrapShowPage() {
+    var base = window.showPage;
+    if (typeof base !== 'function' || base.__raWrapped) return;
+    var wrapped = function (page, change) {
+      base(page, change);
+      if (page === 'owner') loadOwner();
+    };
+    wrapped.__raWrapped = true;
+    window.showPage = wrapped;
+  }
   function boot() {
     wire();
+    wrapShowPage();
+    window.addEventListener('hashchange', function () { if (location.hash === '#owner') loadOwner(); });
+    import('/worlds.js').then(function (W) { window.__raWorlds = W; }).catch(function () {});
     request('setup').then(function (s) {
       state.setup = s;
       var note = $('#opening-auth');
       if (note) note.textContent = s.authenticated ? 'Akunmu sudah masuk. Kamu dapat melanjutkan.' : s.demo ? 'Pilih akun uji di halaman Safe Talk untuk masuk.' : 'Pilih akunmu untuk melanjutkan.';
       if (s.authenticated) {
-        var idx = Number(localStorage.getItem(KEY) || 0);
-        return request('login', { agree: true, index: idx }).then(refreshMe).then(connectStream).then(function () {
+        return refreshMe().then(connectStream).then(function () {
           var enter = $('#enter'); if (enter) { enter.hidden = false; var signin = $('#signin-link'); if (signin) signin.hidden = true; }
           if (note) note.textContent = 'Halo, ' + state.me.alias + '. Siap bertumbuh bersama Moona?';
         }).catch(function () { return null; });
@@ -558,4 +633,5 @@
   else boot();
 
   window.__raAccount = openAccount;
+  window.__raEnter = enter;
 })();
