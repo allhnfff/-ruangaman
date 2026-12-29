@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dbc0f5">
+<title>RuangAman</title>
+<meta name="description" content="Ruang untuk belajar mencegah perundungan, bercerita dengan nama samaran, dan mengenali perasaan bersama Moona.">
+<link rel="icon" href="/mascot.svg">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/portal.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="#home"><svg viewBox="0 0 42 42" aria-hidden="true"><g fill="#a074cd"><circle cx="21" cy="11" r="9"/><circle cx="31" cy="18" r="9"/><circle cx="27" cy="30" r="9"/><circle cx="14" cy="30" r="9"/><circle cx="11" cy="18" r="9"/></g><circle fill="white" cx="21" cy="21" r="5"/></svg>Ruang<span>Aman</span></a>
+  <nav id="links" aria-label="Utama">
+    <a href="#home">Beranda</a><a href="#learn">Learn Hub</a><a href="#talk">Safe Talk</a><a href="#games">Moona Games</a><a href="#mood">Mood Tracker</a><a href="#help">Find Help</a>
+  </nav>
+  <button id="music" class="flat" aria-label="Pemutar musik" title="Pemutar musik" data-icon="music"></button>
+  <a href="#login" class="btn primary" id="signin">Masuk</a>
+  <span id="env" class="meta"></span>
+
+
+  <button id="profile" data-op="profile" hidden></button>
+  <button id="navButton" data-icon="menu" class="flat" aria-label="Menu utama" aria-controls="links" aria-expanded="false"></button>
+</header>
+<main id="portal" hidden></main>
+<audio id="audio" loop></audio>
+<main id="login" hidden>
+ <section class="intro">
+  <h1>RuangAman</h1>
+  <p>Ruang untuk bercerita, mendengar,<br>dan saling menguatkan.</p>
+  <img class="art" src="/garden.svg" alt="">
+ </section>
+ <form id="join" class="card">
+  <h2>Masuk ke ruang</h2>
+  <p id="mode"></p>
+  <label id="choose" hidden>Akun uji<select id="actor"></select></label>
+  <label id="invite" hidden>Kode undangan<input id="code" maxlength="80" autocomplete="off" placeholder="Kode dari pengelola"></label>
+  <div class="privacy">
+   <span data-icon="shield"></span><div><strong>Jaga privasimu</strong><p>Gunakan nama samaran. Hindari nama asli, alamat, kontak, dan akun media sosial.</p></div>
+  </div>
+  <label class="agree"><input type="checkbox" id="consent" required><span>Aku menyetujui <button type="button" data-op="rules" class="text">aturan dan penggunaan data</button>.</span></label>
+  <button class="primary" id="enter">Masuk</button>
+  <button class="text" type="button" data-op="help">Butuh bantuan sekarang?</button>
+  <div id="loginError" role="alert"></div>
+ </form>
+</main>
+<main id="chat" hidden>
+ <aside id="side">
+  <div class="sideHead"><h2>Safe Talk</h2><button data-op="closeSide" class="mobile flat" aria-label="Tutup daftar" data-icon="close"></button></div>
+  <div class="tabs"><button data-op="group">Grup</button><button data-op="dm">Pribadi <span id="badge"></span></button></div>
+  <div id="roomList"></div>
+  <div class="asideEnd"><div class="littleArt"><img class="art" src="/garden.svg" alt=""></div>
+   <button data-op="rules" class="flat"><span data-icon="shield"></span>Aturan dan privasi</button></div>
+ </aside>
+ <section id="room">
+  <div class="roomBar">
+   <button data-op="openSide" id="drawer" class="mobile flat" aria-label="Pilih ruang" aria-controls="side" aria-expanded="false" data-icon="menu"></button>
+   <div id="roomIcon"></div><div class="roomName"><h2 id="title"></h2><div id="connected" role="status"></div></div>
+   <button data-op="info" class="flat" data-icon="info" aria-label="Informasi ruang" title="Informasi ruang"></button>
+  </div>
+  <div id="feed" tabindex="0" role="log" aria-live="polite" aria-relevant="additions" aria-label="Percakapan"></div>
+  <button id="latest" data-op="latest" hidden>Pesan baru</button>
+  <form id="composer">
+   <div id="writeError" role="alert"></div>
+   <div class="inputBar"><textarea id="message" rows="1" aria-label="Tulis pesan" maxlength="250" placeholder="Tulis pesanmu di sini…" required></textarea>
+   <button id="send" class="primary" aria-label="Kirim pesan" title="Kirim pesan" data-icon="send"></button></div>
+   <div class="messageHelp"><span>Hanya teks. Jaga identitas dan kontakmu.</span><span id="counter">0/250</span></div>
+  </form>
+ </section>
+</main>
+<main id="owner" class="card" hidden>
+ <div class="ownerHead"><div><h1>Dashboard Owner</h1><p>Hanya pesan yang dilaporkan ditampilkan di sini.</p></div><button class="primary" data-op="invite">Buat undangan</button></div>
+ <button id="editLetters">Kelola surat di beranda</button>
+ <h2>Laporan masuk</h2><div id="reports"></div>
+ <h2>Peserta</h2><div id="people"></div>
+ <h2>Aktivitas moderasi</h2><div id="history"></div>
+</main>
+<dialog id="dialog" aria-labelledby="dialogTitle">
+ <div class="dialogHead"><h2 id="dialogTitle"></h2><button class="flat" data-op="close" aria-label="Tutup" data-icon="close"></button></div>
+ <div id="content"></div><p role="alert" id="err"></p>
+</dialog>
+<div id="toast" role="status"></div>
+<noscript>Aktifkan JavaScript untuk membuka RuangAman.</noscript>
+</body></html>

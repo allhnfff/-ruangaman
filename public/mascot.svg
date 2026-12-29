@@ -1,0 +1,48 @@
+<svg viewBox="0 0 600 466" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="sky" x2=".25" y2="1"><stop stop-color="#a487eb"/><stop offset=".55" stop-color="#c3abf7"/><stop offset="1" stop-color="#fce1f3"/></linearGradient>
+ <linearGradient id="moon" x2=".7" y2="1"><stop stop-color="#fffedc"/><stop offset=".6" stop-color="#ffdf94"/><stop offset="1" stop-color="#ffb794"/></linearGradient>
+ <linearGradient id="cloud" x2="0" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#e7ddff"/></linearGradient>
+ <radialGradient id="fur" cx=".43" cy=".26" r=".74"><stop stop-color="#fffefa"/><stop offset=".72" stop-color="#fff7ff"/><stop offset="1" stop-color="#e2d1fa"/></radialGradient>
+ <path id="spark" d="M0-22Q3-3 17 0 3 3 0 22-3 3-17 0-3-3 0-22"/>
+ <path id="star" d="M0-29Q4-29 11-12L28-9Q34-7 19 6L18 10Q24 32 9 24L0 19Q-26 36-18 12L-17 7Q-40-10-22-10L-11-12Q-5-29 0-29Z"/>
+ <path id="puff" d="M0 0C-29 0-25-36 7-34C14-87 89-81 89-34C119-46 148-2 111 0Z"/>
+ <g id="eye"><ellipse rx="12" ry="15" fill="#533960"/><ellipse cx="-3" cy="-6" rx="4.4" ry="5" fill="white"/><circle cx="4" cy="6" r="2.5" fill="#c48fdb"/></g>
+</defs>
+<circle cx="305" cy="228" r="196" fill="url(#sky)"/>
+<g fill="none" stroke="#fff" stroke-width="2" opacity=".83">
+ <ellipse cx="305" cy="229" rx="260" ry="102" transform="rotate(-27 305 229)"/>
+ <circle cx="305" cy="228" r="209" stroke-dasharray="3 11"/>
+</g>
+<g fill="#fff">
+ <use href="#spark" x="166" y="146"/><use href="#spark" x="398" y="115"/>
+ <use href="#spark" x="450" y="220"/><circle cx="313" cy="71" r="4"/>
+ <circle cx="206" cy="180" r="6"/><circle cx="430" cy="147" r="4"/>
+ <circle cx="421" cy="265" r="5"/><circle cx="146" cy="207" r="4"/>
+</g>
+<g fill="url(#cloud)"><use href="#puff" transform="translate(59 238) scale(.94)"/><use href="#puff" transform="translate(448 189) scale(.85)"/><use href="#puff" transform="translate(168 438) scale(2.25 1.34)"/></g>
+<path d="M241 85C117 277 375 410 483 238C484 357 322 450 204 356C100 274 138 129 241 85" fill="#e99e87"/>
+<path d="M241 79C117 271 375 404 483 232C484 351 322 444 204 350C100 268 138 123 241 79" fill="url(#moon)" stroke="#fff4ce" stroke-width="4" stroke-linejoin="round"/>
+<ellipse cx="322" cy="353" rx="88" ry="16" fill="#cf8069" opacity=".26"/>
+<g stroke="#aa84cc" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+ <circle fill="#fff8ff" cx="394" cy="311" r="26"/>
+ <ellipse fill="url(#fur)" cx="323" cy="286" rx="69" ry="70"/>
+ <ellipse fill="#fffdf5" cx="317" cy="308" rx="45" ry="42" stroke="none"/>
+ <g transform="rotate(-7 314 193)">
+  <path fill="url(#fur)" d="M252 148C197 9 299-2 300 128Q321 125 337 131C367-2 452 52 384 154C453 219 391 269 315 269C216 269 190 197 252 148Z"/>
+  <path fill="#ffcddd" stroke="none" d="M263 138C227 40 277 38 285 131ZM352 134C371 56 422 54 374 145Z"/>
+  <ellipse cx="254" cy="223" rx="19" ry="11" fill="#ffc6da" stroke="none"/><ellipse cx="376" cy="223" rx="19" ry="11" fill="#ffc6da" stroke="none"/>
+  <g stroke="none"><use href="#eye" x="273" y="203"/><use href="#eye" x="354" y="203"/></g>
+  <path d="M302 218Q307 230 314 220Q319 230 326 218" fill="none" stroke="#5e416d"/>
+  <use href="#star" fill="url(#moon)" transform="translate(378 158) rotate(20) scale(.61)" stroke="#edac57"/>
+ </g>
+ <use href="#star" fill="url(#moon)" stroke="#f0ad62" transform="translate(309 295) rotate(-6) scale(1.45)"/>
+ <ellipse cx="268" cy="284" rx="17" ry="25" transform="rotate(-56 268 284)" fill="url(#fur)"/>
+ <ellipse cx="359" cy="286" rx="17" ry="25" transform="rotate(51 359 286)" fill="url(#fur)"/>
+ <ellipse cx="267" cy="335" rx="24" ry="29" transform="rotate(-23 267 335)" fill="url(#fur)"/>
+ <ellipse cx="355" cy="337" rx="24" ry="29" transform="rotate(22 355 337)" fill="url(#fur)"/>
+ <g fill="#f8bfd9" stroke="none"><ellipse cx="265" cy="336" rx="12" ry="14"/><ellipse cx="357" cy="338" rx="12" ry="14"/></g>
+</g>
+<g fill="url(#cloud)"><use href="#puff" transform="translate(67 396) scale(1.44 1.1)"/><use href="#puff" transform="translate(396 411) scale(1.31 1.36)"/></g>
+<g fill="#ffd281" stroke="#fff9e9" stroke-width="3"><use href="#star" transform="translate(105 115) rotate(-17) scale(.78)"/><use href="#star" transform="translate(510 278) rotate(21) scale(.96)"/><use href="#star" transform="translate(455 63) rotate(12) scale(.55)"/></g>
+<g fill="#a582dd"><use href="#spark" x="83" y="297"/><use href="#spark" x="547" y="218"/><use href="#spark" x="391" y="407"/></g></svg>

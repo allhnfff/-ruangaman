@@ -1,0 +1,7 @@
+# Replace the example hostname with the hostname used by APP_ORIGIN.
+obrolan.example.org {
+    reverse_proxy 127.0.0.1:4318 {
+        header_up X-Real-IP {remote_host}
+        flush_interval -1
+    }
+}
