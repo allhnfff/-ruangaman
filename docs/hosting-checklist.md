@@ -4,7 +4,7 @@ Gunakan sebelum membuka RuangAman ke peserta nyata di luar jaringan lokal.
 
 ## Yang harus disiapkan
 
-1. **Domain + HTTPS** — `APP_ORIGIN` harus `https://...` (tanpa `/` di akhir). Jalankan `docker compose up -d --build` di VPS.
+1. **Domain + HTTPS** — `APP_ORIGIN` harus `https://...` (tanpa `/` di akhir). Tanpa VPS: lihat [hosting-tanpa-vps.md](hosting-tanpa-vps.md) (Cloudflare Tunnel + PC, atau VM gratis). Dengan VPS: `docker compose up -d --build`.
 2. **Google OAuth** — Redirect URI: `https://<domain>/auth/google/callback`
 3. **Kode owner** — Ambil dari log server (`Undangan pengelola`), lalu buat undangan peserta dari halaman Owner.
 4. **Moderator manusia** — Filter otomatis tidak menggantikan pengawasan orang dewasa.
