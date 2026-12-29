@@ -1,87 +1,341 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#dbc0f5">
-<title>RuangAman</title>
-<meta name="description" content="Ruang untuk belajar mencegah perundungan, bercerita dengan nama samaran, dan mengenali perasaan bersama Moona.">
-<link rel="icon" href="/mascot.svg">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#d7b2fa">
+<meta name="description" content="RuangAman — ruang untuk belajar, berkreasi dan bertumbuh bersama Moona.">
+<title>RuangAman • Ruang untuk bertumbuh</title>
 <link rel="stylesheet" href="/style.css">
-<link rel="stylesheet" href="/portal.css">
-<script type="module" src="/app.js"></script>
+<link rel="stylesheet" href="/main.css">
 </head>
-<body>
-<header class="bar">
-  <a class="brand" href="#home"><svg viewBox="0 0 42 42" aria-hidden="true"><g fill="#a074cd"><circle cx="21" cy="11" r="9"/><circle cx="31" cy="18" r="9"/><circle cx="27" cy="30" r="9"/><circle cx="14" cy="30" r="9"/><circle cx="11" cy="18" r="9"/></g><circle fill="white" cx="21" cy="21" r="5"/></svg>Ruang<span>Aman</span></a>
-  <nav id="links" aria-label="Utama">
-    <a href="#home">Beranda</a><a href="#learn">Learn Hub</a><a href="#talk">Safe Talk</a><a href="#games">Moona Games</a><a href="#mood">Mood Tracker</a><a href="#help">Find Help</a>
+<body data-auth="signed-out">
+<div class="opening" id="opening" role="dialog" aria-modal="true" aria-labelledby="opening-title">
+  <div class="bubble b1"></div><div class="bubble b2"></div><div class="bubble b3"></div><div class="bubble b4"></div><div class="bubble b5"></div>
+  <div class="opening-content">
+    <div class="opening-mascot"><img data-moona="happy" class="moona-happy" src="/assets/moona-happy.webp" alt="Moona tersenyum dan melambai"></div>
+    <p class="overline">Satu langkah kecil, penuh harapan.</p>
+    <h1 id="opening-title">Ruang<span>Aman</span>.</h1>
+    <p>Di sini, semua perasaanmu berharga.</p>
+    <button class="primary sign-in-anchor" id="enter" hidden>Masuk ke RuangAman ✦</button>
+    <a class="primary sign-in-anchor" id="signin-link" href="#masuk">Masuk dengan akun</a>
+    <p class="auth-note" id="opening-auth" role="status">Pilih akunmu untuk melanjutkan.</p>
+    <p class="small">Belajar, bermain, dan bertumbuh tanpa menghakimi.</p>
+  </div>
+</div>
+
+<div class="site-wrap" id="site" inert>
+<header class="site-header">
+  <nav class="navigation" aria-label="Navigasi utama">
+    <button class="brand" data-page="home" aria-label="Kembali ke beranda"><span class="logo-mark">✿</span> <span>Ruang<span class="brand-accent">Aman</span></span></button>
+    <button class="mobile-menu" id="menu-toggle" aria-label="Buka menu" aria-expanded="false">☰</button>
+    <div class="nav-links" id="nav-links">
+      <button data-page="learn">Learn Hub</button>
+      <button data-page="talk">Safe Talk</button>
+      <button data-page="games">Moona Games</button>
+      <button id="owner-nav" data-page="owner" hidden>Owner</button>
+      <button data-page="help" class="find-help">Find Help <span>♡</span></button>
+    </div>
+    <button class="account-btn" id="account-btn" title="Akun RuangAman" aria-label="Akun RuangAman">♡</button>
+    <button class="music-btn" id="music-btn" aria-controls="music-dock" aria-expanded="false" aria-label="Pengaturan musik" title="Pengaturan musik">♫</button>
   </nav>
-  <button id="music" class="flat" aria-label="Pemutar musik" title="Pemutar musik" data-icon="music"></button>
-  <a href="#login" class="btn primary" id="signin">Masuk</a>
-  <span id="env" class="meta"></span>
-
-
-  <button id="profile" data-op="profile" hidden></button>
-  <button id="navButton" data-icon="menu" class="flat" aria-label="Menu utama" aria-controls="links" aria-expanded="false"></button>
 </header>
-<main id="portal" hidden></main>
-<audio id="audio" loop></audio>
-<main id="login" hidden>
- <section class="intro">
-  <h1>RuangAman</h1>
-  <p>Ruang untuk bercerita, mendengar,<br>dan saling menguatkan.</p>
-  <img class="art" src="/garden.svg" alt="">
- </section>
- <form id="join" class="card">
-  <h2>Masuk ke ruang</h2>
-  <p id="mode"></p>
-  <label id="choose" hidden>Akun uji<select id="actor"></select></label>
-  <label id="invite" hidden>Kode undangan<input id="code" maxlength="80" autocomplete="off" placeholder="Kode dari pengelola"></label>
-  <div class="privacy">
-   <span data-icon="shield"></span><div><strong>Jaga privasimu</strong><p>Gunakan nama samaran. Hindari nama asli, alamat, kontak, dan akun media sosial.</p></div>
+
+<main id="main">
+<section id="page-home" class="page active">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="overline"><span class="sparkle">✦</span> YOUR FEELINGS MATTER</p>
+      <h1>Let your <span class="feeling">Feeling</span><br> flow onto the canvas.</h1>
+      <p>Beberapa perasaan terlalu berat untuk diucapkan dengan kata-kata.<br class="desktop-only"> Gambarlah, tuliskan, atau lepaskan apa yang kamu rasakan di sini.</p>
+    </div>
+    <div class="doodle-area">
+      <div class="canvas-card">
+        <div class="toolbar" aria-label="Alat menggambar">
+          <button class="tool active" data-tool="pen" title="Pena" aria-label="Pena">✎</button>
+          <button class="tool" data-tool="marker" title="Spidol" aria-label="Spidol">▰</button>
+          <button class="tool" data-tool="eraser" title="Penghapus" aria-label="Penghapus">▱</button>
+          <button class="tool" data-tool="text" title="Tulis teks" aria-label="Tulis teks">T</button>
+          <span class="toolbar-divider"></span>
+          <label class="color-input" title="Pilih warna"><input id="ink-color" aria-label="Warna pena" type="color" value="#7654b2"></label>
+          <input id="ink-width" type="range" min="2" max="26" value="5" aria-label="Ketebalan pena">
+          <span class="toolbar-divider"></span>
+          <button class="tool" id="undo" title="Urungkan" aria-label="Urungkan">↶</button>
+          <button class="tool" id="clear" title="Bersihkan" aria-label="Bersihkan">⌫</button>
+          <button class="tool" id="save-art" title="Simpan gambar" aria-label="Simpan gambar">↓</button>
+        </div>
+        <div class="canvas-stage">
+          <canvas id="canvas" width="1100" height="420" aria-label="Kanvas bebas untuk menggambar. Gunakan tombol T untuk menulis."></canvas>
+          <div id="canvas-placeholder" class="canvas-hint">Pilih warna dan mulai menggambar...<br><span>Ruang ini milikmu.</span></div>
+        </div>
+        <div class="canvas-footer"><span>♡ Ekspresikan dirimu tanpa penilaian.</span><span>Gambarmu tidak dikirim ke server.</span></div>
+      </div>
+      <div class="doodle-note">Doodle here <span>↴</span></div>
+      <img class="hero-moona" src="/assets/moona.webp" alt="Maskot Moona membawa botol harapan">
+    </div>
+  </section>
+
+  <div class="value-strip" aria-label="Nilai RuangAman"><span>✦ Peka</span><span>✦ Tolak</span><span>✦ Dengar</span><span>✦ Suara</span><span>✦ Lindungi</span><span>✦ Lapor</span><span>✦ Pulih</span></div>
+
+  <section class="core section-space">
+    <p class="overline center">OUR CORE VALUES</p>
+    <h2 class="section-title center">Tujuh langkah nyata untuk<br> menciptakan ruang yang aman.</h2>
+    <div class="value-grid" id="values"></div>
+  </section>
+
+  <section class="feature-section section-space">
+    <p class="overline center">OUR LITTLE CORNER OF THE WORLD</p>
+    <h2 class="section-title center">Let's get to know each other.</h2>
+    <p class="section-sub center">Pilih ruang yang kamu butuhkan hari ini. Moona akan menemanimu.</p>
+    <div class="feature-grid">
+      <article class="feature learn-feature">
+        <div class="feature-art"><span>✎</span><div class="book"><span>LEARN</span><small>with kindness</small></div><span class="star">✦</span></div>
+        <div><p class="overline">BELAJAR & BERTUMBUH</p><h3>Learn Hub</h3><p>Kenali bullying, pahami perasaan, dan pelajari cara menjaga diri serta mendukung teman.</p><button class="link-button" data-page="learn">Jelajahi Learn Hub</button></div>
+      </article>
+      <article class="feature talk-feature">
+        <div class="feature-art"><div class="chat-cloud first">Hai, apa kabar? ♡</div><div class="chat-cloud second">Aku di sini untuk mendengar.</div><span class="star">✧</span></div>
+        <div><p class="overline">CERITA & BERBAGI</p><h3>Safe Talk</h3><p>Temukan ruang diskusi yang sesuai denganmu. Bersama, kita belajar saling menghargai.</p><button class="link-button" data-page="talk">Lihat ruang obrolan</button></div>
+      </article>
+      <article class="feature games-feature">
+        <div class="feature-art"><img src="/assets/moona.webp" alt=""><div class="game-stars">✧ ✿ ✦</div></div>
+        <div><p class="overline">MAIN & BEREKSPRESI</p><h3>Moona Games</h3><p>Permainan ringan yang menyenangkan, melatih empati, serta mengajak kita bekerjasama.</p><button class="link-button" data-page="games">Main dengan Moona</button></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="moona-band section-space">
+    <div class="mascot-panel"><img id="mascot-expression" class="moona-happy" data-moona="happy" src="/assets/moona-happy.webp" alt="Moona tersenyum dan melambai"></div>
+    <div class="moona-intro">
+      <p class="overline">MEET YOUR LITTLE COMPANION</p>
+      <h2>Halo, aku Moona!</h2>
+      <p>Aku membawa sebuah lentera kecil berisi harapan. Di RuangAman, kita belajar bahwa kamu berharga, apa pun yang sedang kamu rasakan.</p>
+      <div class="intro-pills"><span>✦ Empati</span><span>♡ Kebaikan</span><span>☁ Harapan</span></div>
+      <button class="primary" data-page="games">Bermain bersama Moona</button>
+      <button class="outline-btn expression-btn" id="expression-btn" aria-pressed="false">Lihat ekspresi tenang Moona</button>
+    </div>
+  </section>
+
+  <section class="stats section-space">
+    <p class="overline center">WHY RUANGAMAN MATTERS</p>
+    <h2 class="section-title center">Bullying masih nyata di Indonesia.</h2>
+    <div class="stats-panel">
+      <div class="stat-main">
+        <span class="overline">PISA 2025 • INDONESIA</span>
+        <strong>24<span>%</span></strong>
+        <p>Pelajar peserta survei PISA di Indonesia melaporkan mengalami setidaknya satu bentuk perundungan beberapa kali dalam sebulan atau lebih sering.</p>
+      </div>
+      <div class="stat-comparison">
+        <h3>Perbandingan proporsi pelajar</h3>
+        <div class="stat-bar-label"><span>Indonesia</span><b>24%</b></div>
+        <div class="stat-track"><div style="width:24%"></div></div>
+        <div class="stat-bar-label"><span>Rata-rata OECD</span><b>20%</b></div>
+        <div class="stat-track"><div class="stat-oecd" style="width:20%"></div></div>
+        <p class="small">Data survei, bukan jumlah seluruh korban di Indonesia.</p>
+        <a class="link-button" href="https://www.oecd.org/content/dam/oecd/en/publications/reports/2026/09/pisa-2025-results-volume-i-country-notes_88d1164e/indonesia_20c83120/9c880f8a-en.pdf#page=9" target="_blank" rel="noopener noreferrer">Sumber: OECD, PISA 2025 Country Note Indonesia (2026), hlm. 9</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="letters section-space" id="letters-section">
+    <div class="letters-heading">
+      <div><p class="overline">FROM US, WITH LOVE</p><h2 class="section-title">Surat kecil untukmu.</h2><p>Enam pesan dari kami, tim RuangAman.</p></div>
+      <button class="outline-btn" id="edit-letters" hidden>Kelola surat tim</button>
+    </div>
+    <div class="letter-grid" id="letter-grid"></div>
+    <p class="muted small">Enam surat dikelola oleh tim RuangAman. Isi yang disimpan akan terlihat bagi pengguna yang masuk.</p>
+  </section>
+
+  <section class="faq section-space">
+    <div><p class="overline">LET'S TALK</p><h2 class="section-title">Ada yang ingin kamu tanyakan?</h2></div>
+    <div class="faq-list">
+      <details><summary>Apa itu RuangAman?</summary><p>Ruang belajar, berekspresi dan bermain untuk membangun budaya anti-bullying dan saling mendukung.</p></details>
+      <details><summary>Apakah Safe Talk sudah berfungsi untuk semua user?</summary><p>Versi ini adalah prototipe. Obrolan dengan pengguna lain akan dibuka setelah sistem keamanan, akun dan moderasi terhubung serta diuji.</p></details>
+      <details><summary>Apakah aku harus menggunakan nama asli?</summary><p>Tidak di ruang publik. Safe Talk dirancang menggunakan nama samaran, tanpa kontak pribadi atau akun media sosial.</p></details>
+      <details><summary>Apakah Moona menggantikan tenaga profesional?</summary><p>Tidak. Moona adalah maskot dan teman belajar; jika kamu membutuhkan bantuan, hubungi orang tepercaya atau tenaga profesional.</p></details>
+    </div>
+  </section>
+</section>
+
+<section id="page-learn" class="page">
+  <div class="page-hero learning-hero">
+    <div><p class="overline">RUANG BELAJAR • LEARN HUB</p><h1>Know more,<br><em>care more.</em></h1><p>Kenali bullying, rawat perasaanmu, dan belajar menjadi teman yang peduli. Satu langkah kecil bisa membuat perubahan.</p></div>
+    <div class="page-moona"><img data-moona="happy" class="moona-happy" src="/assets/moona-happy.webp" alt="Moona tersenyum"><span class="floating-tag">✦ Belajar dengan hati</span></div>
   </div>
-  <label class="agree"><input type="checkbox" id="consent" required><span>Aku menyetujui <button type="button" data-op="rules" class="text">aturan dan penggunaan data</button>.</span></label>
-  <button class="primary" id="enter">Masuk</button>
-  <button class="text" type="button" data-op="help">Butuh bantuan sekarang?</button>
-  <div id="loginError" role="alert"></div>
- </form>
-</main>
-<main id="chat" hidden>
- <aside id="side">
-  <div class="sideHead"><h2>Safe Talk</h2><button data-op="closeSide" class="mobile flat" aria-label="Tutup daftar" data-icon="close"></button></div>
-  <div class="tabs"><button data-op="group">Grup</button><button data-op="dm">Pribadi <span id="badge"></span></button></div>
-  <div id="roomList"></div>
-  <div class="asideEnd"><div class="littleArt"><img class="art" src="/garden.svg" alt=""></div>
-   <button data-op="rules" class="flat"><span data-icon="shield"></span>Aturan dan privasi</button></div>
- </aside>
- <section id="room">
-  <div class="roomBar">
-   <button data-op="openSide" id="drawer" class="mobile flat" aria-label="Pilih ruang" aria-controls="side" aria-expanded="false" data-icon="menu"></button>
-   <div id="roomIcon"></div><div class="roomName"><h2 id="title"></h2><div id="connected" role="status"></div></div>
-   <button data-op="info" class="flat" data-icon="info" aria-label="Informasi ruang" title="Informasi ruang"></button>
+  <div class="content-area">
+    <div class="section-line">
+      <div><h2>Explore Learn Hub</h2><p class="muted">Video edukasi, artikel, jurnal dan poster untuk mengenal serta mencegah bullying.</p></div>
+      <label class="search-label"><span>⌕</span><input type="search" id="learn-search" placeholder="Cari materi..." aria-label="Cari materi Learn Hub"></label>
+    </div>
+    <div class="filter-row" id="learn-filters" aria-label="Filter materi">
+      <button class="pill active" data-filter="all">Semua · 15</button>
+      <button class="pill" data-filter="video">▶ Video · 6</button>
+      <button class="pill" data-filter="artikel">Artikel · 4</button>
+      <button class="pill" data-filter="jurnal">Jurnal · 2</button>
+      <button class="pill" data-filter="poster">Poster · 3</button>
+      <button class="pill" data-filter="favorit">♡ Disimpan</button>
+    </div>
+    <p class="small muted learn-result-count" id="learn-count" role="status" aria-live="polite"></p>
+    <div class="learn-grid" id="learn-grid"></div>
+    <p class="small muted">Video, artikel, dan jurnal membuka sumber asli; poster adalah karya edukasi RuangAman dengan rujukan tercantum. Materi ini untuk edukasi, bukan pengganti layanan profesional.</p>
   </div>
-  <div id="feed" tabindex="0" role="log" aria-live="polite" aria-relevant="additions" aria-label="Percakapan"></div>
-  <button id="latest" data-op="latest" hidden>Pesan baru</button>
-  <form id="composer">
-   <div id="writeError" role="alert"></div>
-   <div class="inputBar"><textarea id="message" rows="1" aria-label="Tulis pesan" maxlength="250" placeholder="Tulis pesanmu di sini…" required></textarea>
-   <button id="send" class="primary" aria-label="Kirim pesan" title="Kirim pesan" data-icon="send"></button></div>
-   <div class="messageHelp"><span>Hanya teks. Jaga identitas dan kontakmu.</span><span id="counter">0/250</span></div>
-  </form>
- </section>
+</section>
+
+<section id="page-talk" class="page">
+  <div class="page-hero talk-hero">
+    <div><p class="overline">RUANG BERBAGI • SAFE TALK</p><h1>A little space<br><em>to feel heard.</em></h1><p>Berkenalan dengan nama samaran, berbagi hal baik, dan saling menghargai batasan.</p><button class="primary" id="login-btn">Status akun dan akses</button></div>
+    <div class="page-moona"><img src="/assets/moona.webp" alt="Moona"><span class="floating-tag">♡ Be kind. Be safe.</span></div>
+  </div>
+  <div class="content-area">
+    <div class="info-banner"><span class="info-icon">ⓘ</span><div><strong>Pratinjau Safe Talk</strong><p>Ruang, moderasi teks, dan tampilan chat tersedia untuk dicoba. Login akun dibuka untuk peserta terverifikasi; verifikasi usia dan pesan real-time belum tersambung.</p></div></div>
+    <div class="chat-shell">
+      <aside class="rooms">
+        <div class="rooms-heading"><h2>Ruang obrolan</h2><p>Temukan ruang yang kamu sukai</p></div>
+        <div class="chat-tabs"><button class="active" data-chattab="group">Grup</button><button data-chattab="dm">Pesan pribadi</button></div>
+        <div id="room-list"></div>
+        <div class="room-rules"><h3>♡ Aturan aman</h3><p>Nama samaran saja. Jangan bagikan nama asli, nomor kontak, media sosial, foto, video, atau informasi pribadi.</p><button class="link-button" id="rules-btn">Baca aturan</button></div>
+      </aside>
+      <div class="chat-main">
+        <div class="chat-header">
+          <div class="room-icon" id="room-icon">📚</div>
+          <div><strong id="room-title">Education</strong><p id="room-desc">Belajar & diskusi</p></div>
+          <span class="preview-pill">Demo lokal</span>
+        </div>
+        <div class="messages" id="messages" aria-live="polite"></div>
+        <div class="chat-warning" id="chat-warning" hidden></div>
+        <form id="chat-form" class="chat-composer">
+          <input id="chat-input" maxlength="250" autocomplete="off" placeholder="Tulis pesan yang baik..." aria-label="Tulis pesan">
+          <button class="primary send" aria-label="Kirim pesan">Kirim</button>
+        </form>
+        <div class="chat-foot">Pesan yang dikirim tampil di ruang ini. Filter contoh bukan jaminan keselamatan.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="page-games" class="page">
+  <div class="page-hero games-hero">
+    <div><p class="overline">RUANG BERMAIN • MOONA GAMES</p><h1>Play a little,<br><em>grow a lot.</em></h1><p>Jelajahi dunia 3D Moona, rawat taman, selesaikan puzzle, dan berkreasi bersama teman. Main santai tanpa tekanan untuk menang.</p></div>
+    <div class="page-moona"><img data-moona="happy" class="moona-happy" src="/assets/moona-happy.webp" alt="Moona tersenyum"><span class="floating-tag">✦ Let's play together!</span></div>
+  </div>
+  <div class="content-area">
+    <div class="section-line"><div><h2>Pilih dunia permainanmu</h2><p class="muted">Setiap game punya map dan ruang mabar sendiri. Ajak teman dengan kode undangan khusus game tersebut.</p></div></div>
+    <div class="world-gallery">
+      <article class="world-card world-garden">
+        <div class="world-art" aria-hidden="true"><span class="world-symbol">🌷</span><div class="world-orbit"></div><img class="moona-happy" src="/assets/moona-happy.webp" alt=""></div>
+        <div class="world-card-copy"><div class="world-modes"><span>3D</span><span>Solo</span><span>2–8 pemain</span></div><h3>Moona Garden</h3><p>Rawat kebun, tanam benih, dan siram bunga hingga mekar.</p><button class="primary world-link" data-world="garden">Mulai bermain <span aria-hidden="true">→</span></button></div>
+      </article>
+      <article class="world-card world-puzzle">
+        <div class="world-art" aria-hidden="true"><span class="world-symbol">✧</span><div class="world-orbit"></div><img class="moona-happy" src="/assets/moona-happy.webp" alt=""></div>
+        <div class="world-card-copy"><div class="world-modes"><span>3D</span><span>Solo</span><span>2–8 pemain</span></div><h3>Puzzle Together</h3><p>Pecahkan empat misteri pola di arena kristal.</p><button class="primary world-link" data-world="puzzle">Mulai bermain <span aria-hidden="true">→</span></button></div>
+      </article>
+      <article class="world-card world-draw">
+        <div class="world-art" aria-hidden="true"><span class="world-symbol">🎨</span><div class="world-orbit"></div><img class="moona-happy" src="/assets/moona-happy.webp" alt=""></div>
+        <div class="world-card-copy"><div class="world-modes"><span>3D</span><span>Solo</span><span>2–8 pemain</span></div><h3>Draw Together</h3><p>Warnai mural bersama di studio seni Moona.</p><button class="primary world-link" data-world="draw">Mulai bermain <span aria-hidden="true">→</span></button></div>
+      </article>
+      <article class="world-card world-friendship">
+        <div class="world-art" aria-hidden="true"><span class="world-symbol">♡</span><div class="world-orbit"></div><img class="moona-happy" src="/assets/moona-happy.webp" alt=""></div>
+        <div class="world-card-copy"><div class="world-modes"><span>3D</span><span>Solo</span><span>2–8 pemain</span></div><h3>Friendship Room</h3><p>Berlatih memilih sikap baik melalui tantangan pertemanan.</p><button class="primary world-link" data-world="friendship">Mulai bermain <span aria-hidden="true">→</span></button></div>
+      </article>
+      <article class="world-card world-world">
+        <div class="world-art" aria-hidden="true"><span class="world-symbol">✦</span><div class="world-orbit"></div><img class="moona-happy" src="/assets/moona-happy.webp" alt=""></div>
+        <div class="world-card-copy"><div class="world-modes"><span>3D</span><span>Solo</span><span>2–8 pemain</span></div><h3>Moona World</h3><p>Bertualang dan kumpulkan bintang di pulau harapan.</p><button class="primary world-link" data-world="world">Mulai bermain <span aria-hidden="true">→</span></button></div>
+      </article>
+    </div>
+    <div id="world-play" class="world-play" hidden tabindex="-1"></div>
+    <p class="muted game-note">Versi uji 3D · mabar dengan kode undangan setelah akun memiliki akses · tanpa chat bebas.</p>
+
+    <details class="mini-games-extra">
+      <summary>Mini games 2D (opsional)</summary>
+      <div class="section-line"><div><h2>Mini games</h2><p class="muted">Permainan tambahan di satu perangkat.</p></div></div>
+      <div class="filter-row" id="game-filters">
+        <button class="pill active" data-game-filter="all">Semua game</button>
+        <button class="pill" data-game-filter="solo">Solo</button>
+        <button class="pill" data-game-filter="group">Bersama</button>
+      </div>
+      <div class="game-grid" id="game-grid"></div>
+      <div class="info-banner small"><span class="info-icon">♡</span><div><strong>Mini games bersama</strong><p>Mini games dimainkan bergantian pada satu perangkat. Untuk mabar dari perangkat berbeda, pilih salah satu game 3D di atas dan gunakan kode undangan game tersebut.</p></div></div>
+      <section id="game-play" class="game-play" hidden tabindex="-1">
+        <div class="section-line"><div><p class="overline">TIME TO PLAY</p><h2 id="game-title">Game</h2></div><button class="outline-btn" id="close-game">Kembali</button></div>
+        <div id="game-body"></div>
+      </section>
+    </details>
+  </div>
+</section>
+
+<section id="page-help" class="page">
+  <div class="page-hero help-hero">
+    <div><p class="overline">FIND HELP • KAMU TIDAK SENDIRI</p><h1>It's okay<br><em>to ask for help.</em></h1><p>Meminta bantuan adalah langkah berani. Kamu layak didengar dan didukung oleh orang yang tepat.</p></div>
+    <div class="page-moona"><img src="/assets/moona.webp" alt="Moona memegang harapan"></div>
+  </div>
+  <div class="content-area help-content">
+    <div class="help-card"><span class="help-symbol">♡</span><h2>Temukan orang tepercaya</h2><p>Jika kamu mengalami bullying atau situasi yang membuat tidak nyaman, ceritakan kepada orang tua, wali, guru BK, atau orang dewasa tepercaya. Jika kamu tidak aman, minta bantuan orang terdekat atau layanan darurat setempat.</p><button class="outline-btn" data-page="learn">Pelajari cara menghadapi bullying</button></div>
+    <div class="help-card"><span class="help-symbol">✦</span><h2>Dukungan profesional</h2><p>Tim RuangAman berencana bekerja sama dengan psikiater. Layanan rujukan belum aktif. Kami tidak menerima informasi klinis di prototipe ini.</p><p class="small muted">Nantinya akses profesional hanya untuk rujukan yang diotorisasi, dengan persetujuan dan perlindungan data.</p></div>
+  </div>
+</section>
+
+<section id="page-owner" class="page">
+  <div class="page-hero owner-hero">
+    <div><p class="overline">RUANGAMAN · OWNER</p><h1>Kelola<br><em>RuangAman.</em></h1><p>Kelola akses peserta dan enam surat tim secara aman. Data Google, isi curhat, dan informasi medis tidak ditampilkan.</p></div>
+    <div class="page-moona"><img data-moona="happy" class="moona-happy" src="/assets/moona-happy.webp" alt="Moona tersenyum"></div>
+  </div>
+  <div class="content-area">
+    <div class="owner-metrics">
+      <article><span>Akun terdaftar</span><strong id="owner-total">—</strong></article>
+      <article><span>Menunggu persetujuan</span><strong id="owner-pending">—</strong></article>
+      <article><span>Ruang mabar aktif</span><strong id="owner-rooms">—</strong></article>
+    </div>
+    <div class="owner-section">
+      <div class="section-line"><div><h2>Akses pemain</h2><p class="muted">Setujui hanya peserta uji yang dikenal dan memenuhi aturan usia. Ini bukan verifikasi identitas atau usia.</p></div><button class="outline-btn" id="refresh-owner">Muat ulang</button></div>
+      <div id="owner-msg" role="status" class="muted">Memuat data akun…</div>
+      <div class="owner-table-scroll">
+        <table class="owner-table"><thead><tr><th>Nama samaran</th><th>Status mabar</th><th>Bergabung</th><th>Tindakan</th></tr></thead><tbody id="owner-rows"></tbody></table>
+      </div>
+    </div>
+    <div class="owner-section">
+      <div class="section-line"><div><h2>Surat dari tim</h2><p class="muted">Tulis dan terbitkan enam pesan tim; jangan isi dengan data pribadi atau medis.</p></div><button class="primary" id="owner-letters">Kelola 6 surat</button></div>
+    </div>
+    <div class="info-banner"><span class="info-icon">♡</span><div><strong>Privasi dahulu</strong><p>Dashboard ini tidak mengumpulkan identitas anak, gambar pribadi, isi percakapan, atau catatan kesehatan. Peran psikolog dan rujukan belum aktif.</p></div></div>
+  </div>
+</section>
 </main>
-<main id="owner" class="card" hidden>
- <div class="ownerHead"><div><h1>Dashboard Owner</h1><p>Hanya pesan yang dilaporkan ditampilkan di sini.</p></div><button class="primary" data-op="invite">Buat undangan</button></div>
- <button id="editLetters">Kelola surat di beranda</button>
- <h2>Laporan masuk</h2><div id="reports"></div>
- <h2>Peserta</h2><div id="people"></div>
- <h2>Aktivitas moderasi</h2><div id="history"></div>
-</main>
-<dialog id="dialog" aria-labelledby="dialogTitle">
- <div class="dialogHead"><h2 id="dialogTitle"></h2><button class="flat" data-op="close" aria-label="Tutup" data-icon="close"></button></div>
- <div id="content"></div><p role="alert" id="err"></p>
-</dialog>
-<div id="toast" role="status"></div>
-<noscript>Aktifkan JavaScript untuk membuka RuangAman.</noscript>
-</body></html>
+
+<footer class="footer">
+  <div><button class="brand" data-page="home"><span class="logo-mark">✿</span> Ruang<span class="brand-accent">Aman</span></button><p>Ruang untuk tumbuh, bukan untuk menghakimi.</p></div>
+  <div class="footer-links"><button data-page="learn">Learn Hub</button><button data-page="talk">Safe Talk</button><button data-page="games">Moona Games</button><button data-page="help">Find Help</button></div>
+  <small>© RuangAman · Pratinjau pengembangan</small>
+</footer>
+</div>
+
+<aside class="music-dock" id="music-dock" hidden aria-label="Pemutar musik">
+  <div class="music-dock-top">
+    <div><strong>Musik RuangAman</strong><small>Dengarkan dengan nyaman</small></div>
+    <div class="music-window-controls">
+      <button id="music-minimize" class="outline-btn" type="button" aria-label="Perkecil pemutar" title="Perkecil pemutar" aria-expanded="true">−</button>
+      <button id="music-close" class="outline-btn" type="button" aria-label="Tutup dan hentikan musik di website" title="Tutup dan hentikan musik di website">×</button>
+    </div>
+  </div>
+  <div class="music-tabs"><button class="active" data-musicmode="theme">Tema Moona</button><button data-musicmode="youtube">YouTube Music</button></div>
+  <div id="music-theme-pane">
+    <p class="small muted">Musik instrumental asli RuangAman.</p>
+    <button class="primary" id="theme-toggle">Putar musik</button>
+    <label class="music-volume">Volume <input type="range" min="0" max="1" step=".05" value=".4" id="theme-volume" aria-label="Volume tema Moona"></label>
+    <label class="music-file">Audio dari perangkat <input type="file" accept="audio/*" id="music-file"></label>
+  </div>
+  <div id="music-youtube-pane" hidden>
+    <p class="small muted">Pilih lagu atau playlist di YouTube Music, lalu salin tautan dari menu Bagikan.</p>
+    <form id="youtube-search-form" class="music-form"><input id="youtube-search" placeholder="Cari judul, artis, playlist" aria-label="Cari di YouTube Music" maxlength="120"><button class="outline-btn" type="submit">Cari</button></form>
+    <form id="youtube-link-form" class="music-form"><input id="youtube-url" type="url" required placeholder="Tempel link YouTube Music" aria-label="Tautan lagu atau playlist YouTube Music" maxlength="500"><button class="primary" type="submit">Muat</button></form>
+    <p id="youtube-message" class="small muted" role="status"></p>
+    <div id="youtube-embed"></div>
+    <a class="music-external" id="youtube-open" href="https://music.youtube.com/" target="_blank" rel="noopener noreferrer">Buka di YouTube Music</a>
+    <p class="small muted">Putar di tab YouTube Music agar musik tetap berjalan saat kamu menjelajahi RuangAman. Perkecil dengan tombol − agar musik tetap diputar. Tombol × menghentikan musik di website.</p>
+  </div>
+</aside>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<dialog id="modal"><form method="dialog" class="modal-inner"><button class="modal-close" value="close" aria-label="Tutup">×</button><div id="modal-content"></div></form></dialog>
+
+<script src="/app-proto.js"></script>
+<script src="/live.js"></script>
+</body>
+</html>

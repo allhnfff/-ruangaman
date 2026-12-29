@@ -1,0 +1,30 @@
+/* Prototype 1:1 — local integration layer. No changes to the base visual identity. */
+:root{
+  --ink:#272332;--purple:#7650b2;--lavender:#d7b2fa;--light:#f9f5fc;--border:#e9def1;
+  --muted:#746980;--shadow:0 14px 40px #50336a12;--serif:Georgia,'Times New Roman',serif;
+  --body:Arial,Helvetica,sans-serif;
+}
+.world-play{margin-top:22px;scroll-margin-top:95px}
+.world-play .game-play{margin-top:0}
+.world-play[hidden]{display:none!important}
+.owner-table-scroll select{padding:7px 26px 7px 10px;border-radius:9px;font-size:12px;background-color:#fbf8fd}
+.world-play .rooms-mini{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.world-play .rooms-mini button{border:1px solid #e4d3ec;background:#fbf8fd;border-radius:999px;padding:8px 14px;font-size:13px}
+.world-play .rooms-mini button.active{background:#b995e0;color:#fff;border-color:#b995e0}
+.world-play .lobby-code{display:inline-flex;align-items:center;gap:8px;background:#f3e8fb;border:1px solid #e2cdf2;border-radius:999px;padding:8px 14px;font-size:13px;color:#5e4578;font-weight:700}
+.world-play .lobby-code code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.12em}
+.world-play .players-line{font-size:13px;color:#6b5a7c;margin:8px 0}
+.world-play .game-hint{color:#684298;font-weight:700;margin:10px 0}
+.world-play .game-choices{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.world-play .game-choices button{border:1px solid #dfc9f1;background:#fcf8ff;border-radius:999px;padding:8px 14px;font-size:13px}
+.world-play .game-targets{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.world-play .game-targets button{border:1px solid #e4d3ec;background:#fbf8fd;border-radius:999px;padding:8px 12px;font-size:13px}
+.world-play .game-targets button.done{background:#eef8eb;border-color:#b9dcae}
+.world-play #world{height:clamp(360px,56vh,640px);width:100%;border-radius:22px;overflow:hidden;position:relative;background:#ecdef9;margin-top:14px}
+.world-play #world canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
+.world-play #players{position:absolute;left:12px;top:12px;background:#fffD;padding:6px 12px;max-width:85%;border-radius:14px;font-size:.84rem;pointer-events:none}
+.world-play #world.simple{height:auto;padding:68px 20px 28px;line-height:1.6}
+@media(max-width:760px){
+  .world-play #world{height:clamp(300px,90vw,430px)}
+  .world-play .rooms-mini button{padding:7px 11px;font-size:12px}
+}

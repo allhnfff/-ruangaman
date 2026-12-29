@@ -7,10 +7,25 @@ import {openStore,Problem,requireOk,token,digest} from './store.mjs';
 import {games} from './games.mjs';
 
 const root=fileURLToPath(new URL('.',import.meta.url));
-const assets={'/':'index.html','/app.js':'app.js','/style.css':'style.css','/garden.svg':'garden.svg'};
+const assets={'/':'index.html','/style.css':'style.css','/main.css':'main.css','/garden.svg':'garden.svg','/app-proto.js':'app-proto.js','/live.js':'live.js','/poster.css':'poster.css','/poster.js':'poster.js'};
+
+const protoAssets={
+ '/style-v8.css':'style.css','/app-v8.js':'app.js','/proto/style.css':'proto/style.css','/proto/main.css':'proto/main.css','/proto/app.js':'proto/app.js','/proto/live.js':'proto/live.js','/proto/data.js':'proto/data.js','/proto/poster.css':'proto/poster.css','/proto/poster.js':'proto/poster.js',
+ '/assets/moona.webp':'assets/moona.webp','/assets/moona-happy.webp':'assets/moona-happy.webp','/assets/moona-happy.gif':'assets/moona-happy.gif','/assets/moona-theme.mp3':'assets/moona-theme.mp3',
+ '/learn/posters/kenali-perundungan.html':'learn-hub/posters/kenali-perundungan.html','/learn/posters/aman-di-dunia-digital.html':'learn-hub/posters/aman-di-dunia-digital.html','/learn/posters/jadi-teman-yang-peduli.html':'learn-hub/posters/jadi-teman-yang-peduli.html',
+ '/learn/posters/poster.css':'proto/poster.css','/learn/posters/poster.js':'proto/poster.js',
+};
+Object.assign(assets,protoAssets);
 for(const name of ['portal.css','portal.js','worlds.js','play.js','scene.js','mascot.svg','resources.js','vendor/three.module.js','vendor/three.core.js'])assets['/'+name]=name;
+assets['/proto/']= 'proto/index.html';
+assets['/v2/']= 'v2/index.html';
+assets['/v2/index.html']= 'v2/index.html';
+assets['/v2/portal.css']= 'v2/portal.css';
+assets['/v2/app.js']= 'v2/app.js';
+assets['/v2/style.css']= 'v2/style.css';
+
 for(const id of ['garden','puzzle','draw','friendship','world'])assets['/maps/'+id+'.jpg']='maps/'+id+'.jpg';
-const mime={jpg:'image/jpeg',html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',webp:'image/webp'};
+const mime={jpg:'image/jpeg',html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',webp:'image/webp',gif:'image/gif',mp3:'audio/mpeg'};
 const readCookie=(req,key)=>(req.headers.cookie||'').split(';').map(s=>s.trim()).find(c=>c.startsWith(key+'='))?.slice(key.length+1)||'';
 async function parse(req){
   requireOk(req.headers['content-type']?.split(';')[0]==='application/json','Gunakan teks saja.',415);
@@ -95,7 +110,7 @@ export function createApp({demo=false,origin,file=':memory:',google=null,now=Dat
     res.setHeader('Cache-Control','no-store');
     res.setHeader('X-Content-Type-Options','nosniff');
     res.setHeader('X-Frame-Options','DENY');
-    res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'; media-src 'self' blob:");
+    res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'; media-src 'self' blob:; frame-src https://www.youtube-nocookie.com https://www.youtube.com");
     res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');
     res.setHeader('Referrer-Policy','no-referrer');
     if(secure)res.setHeader('Strict-Transport-Security','max-age=31536000');
