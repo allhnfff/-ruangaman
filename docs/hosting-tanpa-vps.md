@@ -95,10 +95,16 @@ Harus **persis** sama dengan `APP_ORIGIN` + path itu.
 
 ## B. “VPS gratis”: Oracle Cloud Always Free
 
-1. Daftar [Oracle Cloud Free Tier](https://www.oracle.com/cloud/free/) (kartu kadang diminta verifikasi, tidak selalu ditagih).
-2. Buat VM **Ampere ARM** (Ubuntu), buka firewall port 80/443.
-3. Pasang Docker di VM, clone repo, ikuti bagian **Hosting HTTPS** di `README.md` (`docker compose`, Caddy).
-4. Di DNS domain `.my.id`, buat record **A** → IP publik VM.
+Panduan lengkap: [oracle-cloud-vm.md](oracle-cloud-vm.md) — daftar, buat VM ARM, buka port 80/443, pasang Docker, isi `.env`, arahkan DNS `.my.id`, jalankan `docker compose`.
+
+Ringkas:
+
+1. Daftar [Oracle Cloud Free Tier](https://www.oracle.com/cloud/free/).
+2. Buat VM **Ampere ARM** (Ubuntu 22.04/24.04).
+3. Buka port **80** dan **443** di Security List Oracle.
+4. SSH ke VM → pasang Docker → clone repo → `.env` → ganti domain di `Caddyfile`.
+5. DNS `.my.id`: record **A** ke IP publik VM.
+6. `docker compose up -d --build`, ambil kode Owner dari log.
 
 Ini paling mirip “punya VPS” tanpa bayar bulanan.
 
